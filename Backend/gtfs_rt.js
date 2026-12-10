@@ -46,7 +46,14 @@ const fetchUpdate = (tripUpdateURL, serviceAlertURL = null) => {
         for (const entity of updateFeed.entity) {
             const update = entity.tripUpdate;
             if (update) {
-                const tripID = update.trip.tripId;
+                if (update.trip.scheduleRelationship === gtfs.transit_realtime.TripDescriptor.ScheduleRelationship.CANCELED) {
+                    continue; // trip is canceled
+                }
+                let tripID = update.trip.tripId;
+                if (tripID == '') { // reconstruct a temporary trip ID from route ID and start date/time
+                    const routeID = update.trip.routeId.split(':')[2].slice(4).replaceAll('-', ''); // e.g. "01WBL"
+                    tripID = `vic:${routeID}:_:H:temp_${update.trip.startDate}_${update.trip.startTime.replaceAll(':', '')}`;
+                }
                 const entries = {};
                 for (const entry of update.stopTimeUpdate) {
                     let stopID;

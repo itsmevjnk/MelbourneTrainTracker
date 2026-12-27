@@ -263,12 +263,15 @@ const getOperationalTimetable = (lines) => {
             return Promise.all(p);
         }).then((results) => {
             const ret = {};
+            const ptDate = getPTDate();
             for (let i = 0; i < lines.length; i++) {
                 let lineCode = Object.keys(lineIDs).find(key => lineIDs[key] === lines[i]);
                 const lineEntries = [];
 
                 const tripSeq = {}; // for keeping track of sequence num (starting from 1) for each trip ID
                 for (const entry of results[i]) {
+                    if (entry.date !== ptDate) continue; // timetable spans multiple days, with trip IDs reused across them
+
                     /* interpret timestamp */
                     const [y, m, d] = entry.date.split('-').map(Number);
                     const utcGuess = new Date(Date.UTC(y, m - 1, d));
